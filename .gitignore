@@ -1,0 +1,34 @@
+# Credenciales y configuración local (NUNCA subir)
+config.js
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+service-account*.json
+secrets/
+
+# Compilado y herramientas
+dist/
+.vercel/
+.netlify/
+node_modules/
+npm-debug.log*
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Paquetes y copias
+*.zip
+*.rar
+*.7z
+*.bak
+*.tmp

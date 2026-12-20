@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f72585">
+<meta name="robots" content="noindex">
+<title>Panel · LunaRosa Closet</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<section id="login" class="login" hidden>
+  <img src="../assets/logo.svg" alt="LunaRosa" class="logo">
+  <h1>Panel de la tienda</h1>
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Correo" autocomplete="username" required>
+    <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="primary" type="submit">Entrar</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <header class="top">
+    <img src="../assets/favicon.svg" alt="" class="mark"><b>LunaRosa · Panel</b>
+    <button id="logout" class="ghost" aria-label="Salir"><i data-lucide="log-out"></i></button>
+  </header>
+
+  <section id="paneNew">
+    <div id="picker" class="picker">
+      <label class="big primary"><i data-lucide="camera"></i> Tomar foto
+        <input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="big"><i data-lucide="images"></i> Elegir varias de la galería
+        <input id="fGal" type="file" accept="image/*" multiple hidden></label>
+    </div>
+
+    <div id="editor" hidden>
+      <p id="progress" class="progress"></p>
+      <div class="preview">
+        <img id="preview" alt="Vista previa">
+        <div class="rot">
+          <button type="button" id="rotL" aria-label="Girar a la izquierda"><i data-lucide="rotate-ccw"></i></button>
+          <button type="button" id="rotR" aria-label="Girar a la derecha"><i data-lucide="rotate-cw"></i></button>
+        </div>
+      </div>
+
+      <label>Tipo</label>
+      <div class="chips" id="cTipo"></div>
+      <input id="tipo" placeholder="Otro tipo de prenda">
+
+      <label>Talla</label>
+      <div class="chips" id="cTalla"></div>
+      <input id="talla" placeholder="Otra talla (ej. M-G)">
+
+      <label>Precio (MXN)</label>
+      <div class="chips" id="cPrecio"></div>
+      <input id="precio" type="number" inputmode="numeric" min="0" placeholder="Otro precio">
+
+      <div class="two">
+        <div><label>El precio es</label>
+          <select id="modo"><option value="prenda">Por prenda</option><option value="conjunto">Por todo el conjunto</option></select></div>
+        <div><label>Piezas en la foto</label><input id="piezas" type="number" inputmode="numeric" min="1" value="1"></div>
+      </div>
+      <label>Estado</label>
+      <select id="condicion"><option>Usado · buen estado</option><option>Usado · como nuevo</option><option>Nuevo</option><option>Usado · detalle leve</option></select>
+      <label>Descripción (opcional)</label>
+      <textarea id="desc" rows="2" placeholder="Si la dejas vacía se genera sola"></textarea>
+
+      <div class="bar">
+        <button type="button" id="cancel" class="ghost">Cancelar</button>
+        <button type="button" id="save" class="primary"><i data-lucide="check"></i> <span id="saveTxt">Guardar y siguiente</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="paneList" hidden>
+    <input id="q" type="search" placeholder="Buscar por tipo, talla o clave">
+    <p id="count" class="progress"></p>
+    <button id="import" class="big" hidden><i data-lucide="download"></i> Importar mi catálogo actual (data/products.js)</button>
+    <ul id="list" class="list"></ul>
+  </section>
+
+  <nav class="tabs">
+    <button id="tabNew" class="on"><i data-lucide="plus-circle"></i>Nueva</button>
+    <button id="tabList"><i data-lucide="layout-grid"></i>Catálogo</button>
+  </nav>
+</main>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

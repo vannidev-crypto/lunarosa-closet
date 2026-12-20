@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f72585" />
+    <meta
+      name="description"
+      content="LunaRosa Closet · ropa bonita para mujeres reales y productos de uso en Zitácuaro."
+    />
+    <title>LunaRosa Closet · Fashion Store</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+
+    <header class="site-header" id="inicio">
+      <div class="header-inner">
+        <a class="brand" href="#inicio" aria-label="LunaRosa Closet, inicio">
+          <img src="assets/logo.svg" alt="LunaRosa Fashion Store" />
+        </a>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="#catalogo">Catálogo</a>
+          <a href="#como-comprar">Cómo comprar</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+        <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">
+          ☰
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-decoration deco-one">♡</div>
+        <div class="hero-decoration deco-two">✦</div>
+        <div class="hero-copy">
+          <span class="eyebrow">LunaRosa Closet</span>
+          <h1>Tu estilo,<br /><em>sin gastar de más.</em></h1>
+          <p>
+            Ropa bonita para mujeres reales, piezas de uso seleccionadas y
+            precios que te van a encantar.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="#catalogo"
+              >Ver catálogo <span>→</span></a
+            >
+            <a class="btn btn-light" href="#contacto">Quiero comprar</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="sale-sticker">
+            <small>PRECIOS</small><strong>&lt; $150</strong>
+          </div>
+          <div class="collage" id="heroCollage"></div>
+          <div class="hero-card-bottom">
+            <b>Encuentra esa prenda que estabas buscando.</b>
+            <small>Disponible en Zitácuaro · pregunta por tallas</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="benefits">
+        <div>
+          <span>♡</span><b>Piezas únicas</b
+          ><small>Disponibilidad limitada</small>
+        </div>
+        <div>
+          <span>✦</span><b>Precios accesibles</b
+          ><small>Ideal para renovar tu clóset</small>
+        </div>
+        <div>
+          <span>⌖</span><b>Compra local</b><small>Zitácuaro, Michoacán</small>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="catalogo">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Descubre tu próxima favorita</span>
+            <h2>Catálogo</h2>
+          </div>
+          <div class="catalog-count" id="catalogCount">0 piezas</div>
+        </div>
+
+        <div class="filters">
+          <label class="search">
+            <span>⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Busca por tipo, talla o producto..."
+              autocomplete="off"
+            />
+          </label>
+          <div class="chips" id="categoryChips"></div>
+          <select id="sortSelect" aria-label="Ordenar productos">
+            <option value="recent">Más recientes</option>
+            <option value="priceAsc">Precio: menor a mayor</option>
+            <option value="priceDesc">Precio: mayor a menor</option>
+            <option value="name">Tipo de prenda</option>
+          </select>
+        </div>
+
+        <div class="catalog-grid" id="productGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <div>♡</div>
+          <h3>No encontramos esa pieza</h3>
+          <p>Prueba con otro tipo de prenda, talla o palabra.</p>
+          <button class="btn btn-dark" id="clearFilters">Ver todo</button>
+        </div>
+      </section>
+
+      <section class="about" id="como-comprar">
+        <div class="about-art">
+          <img src="assets/logo.svg" alt="" aria-hidden="true" />
+        </div>
+        <div class="about-copy">
+          <span class="eyebrow">Comprar es fácil</span>
+          <h2>Elige, pregunta y estrena. 💗</h2>
+          <div class="steps">
+            <article>
+              <strong>01</strong>
+              <div>
+                <h3>Encuentra tu favorita</h3>
+                <p>
+                  Explora el catálogo y abre cualquier producto para ver sus
+                  detalles.
+                </p>
+              </div>
+            </article>
+            <article>
+              <strong>02</strong>
+              <div>
+                <h3>Pregunta disponibilidad</h3>
+                <p>
+                  Confirma talla, precio, medidas y disponibilidad antes de
+                  comprar.
+                </p>
+              </div>
+            </article>
+            <article>
+              <strong>03</strong>
+              <div>
+                <h3>¡Listo!</h3>
+                <p>
+                  Acuerda la forma de entrega o punto de encuentro en Zitácuaro.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta" id="contacto">
+        <div>
+          <span class="eyebrow">LunaRosa Closet</span>
+          <h2>¿Ya encontraste algo que te encantó?</h2>
+          <p>Escríbenos para confirmar disponibilidad y apartar tu pieza.</p>
+        </div>
+        <a
+          class="btn btn-white"
+          id="whatsappBtn"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          >💬 Preguntar por WhatsApp</a
+        >
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <img src="assets/favicon.svg" alt="" class="footer-mark" /><b
+          >LunaRosa Closet</b
+        >
+      </div>
+      <p>Ropa bonita · piezas de uso · precios accesibles · Zitácuaro, Mich.</p>
+      <small>© <span id="year"></span> LunaRosa Closet</small>
+    </footer>
+
+    <div class="modal" id="productModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <article
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <button class="modal-close" data-close-modal aria-label="Cerrar">
+          ×
+        </button>
+        <div class="modal-image-wrap">
+          <img id="modalImage" src="" alt="" />
+        </div>
+        <div class="modal-info">
+          <span class="modal-tag" id="modalType">Prenda</span>
+          <h2 id="modalTitle">Producto</h2>
+          <p id="modalDescription"></p>
+          <div class="detail-row">
+            <span>Talla</span><b id="modalSize">Consultar</b>
+          </div>
+          <div class="detail-row">
+            <span>Estado</span><b id="modalState">Usado · buen estado</b>
+          </div>
+          <div class="modal-price" id="modalPrice">Precio por agregar</div>
+          <div class="modal-price-scope" id="modalMode">PRECIO POR PRENDA</div>
+          <a
+            class="btn btn-dark full"
+            id="modalWhatsapp"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            >💬 Preguntar / apartar</a
+          >
+        </div>
+      </article>
+    </div>
+
+    <script src="fx.js"></script>
+    <script src="data/products.js"></script>
+    <script src="app.js"></script>
+    <script src="config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="cloud.js"></script>
+  </body>
+</html>
