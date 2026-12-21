@@ -14,6 +14,7 @@ index.html · styles.css · theme.css   Sitio y diseño
 app.js · fx.js · cloud.js             Catálogo, animaciones/corazones, sincronización
 admin/                                Panel de administración
 data/products.js                      Catálogo de respaldo (se usa si Supabase no responde)
+vendor/supabase.js                    Librería de Supabase incluida (no depende de CDN)
 assets/                               Logo y fotos (originales, thumbs/ y mid/ en WebP)
 supabase/setup.sql                    Tablas, permisos y bucket de fotos
 scripts/                              build-config.js (arma dist/) y backup-productos.js
@@ -56,7 +57,8 @@ git push -u origin main --follow-tags
    - `SUPABASE_URL`
    - `SUPABASE_ANON_KEY`
 3. **Deploy**. Cada `git push` a `main` publica solo; cada rama o PR genera una URL de prueba.
-4. Entra a `tu-dominio/admin/`, inicia sesión y pulsa **Importar mi catálogo actual** (solo la primera vez).
+4. Entra a `tu-dominio/admin/`, inicia sesión, abre la pestaña **Catálogo** y pulsa **Importar mi catálogo actual** (solo la primera vez).
+   *Alternativa sin el botón:* pega `supabase/import-catalogo.sql` en el SQL Editor de Supabase y ejecútalo (es seguro repetirlo). Si cambias `data/products.js`, regenéralo con `node scripts/generar-import-sql.js`.
 
 Después actualiza tu WhatsApp, Facebook e Instagram con la dirección oficial.
 
@@ -102,5 +104,5 @@ Prefijos de commit sugeridos: `feat:` novedad · `fix:` corrección · `style:` 
 
 ## Problemas comunes
 - **El sitio muestra solo el catálogo viejo:** faltan las variables en Vercel o la tabla está vacía; revisa el paso 4.2 y el 4.4.
-- **El panel dice "Falta configurar config.js":** en local copia `config.example.js` a `config.js`; en Vercel agrega las variables y vuelve a desplegar.
+- **El panel muestra un aviso amarillo de "Modo demostración":** todavía no está conectado a Supabase. Puedes probar el formulario y girar fotos, pero nada se guarda. En local copia `config.example.js` a `config.js`; en Vercel agrega las variables `SUPABASE_URL` y `SUPABASE_ANON_KEY` y haz *Redeploy*.
 - **No puedo girar fotos en local:** abre el sitio con `npm run dev`, no con doble clic al archivo.

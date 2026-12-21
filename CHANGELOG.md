@@ -12,6 +12,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versiona
 - Despliegue en Vercel con variables de entorno y scripts de build y respaldo.
 
 ### Cambiado
+- Panel: formulario y botones de girar visibles desde el inicio, íconos incluidos en el código y librería de Supabase local (sin CDN). Modo demostración cuando falta configurar Supabase.
 - Rediseño visual manteniendo colores y tipografías (`theme.css`).
 
 ### Eliminado

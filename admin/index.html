@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f72585">
 <meta name="robots" content="noindex">
 <title>Panel · LunaRosa Closet</title>
@@ -14,7 +14,8 @@
 <section id="login" class="login" hidden>
   <img src="../assets/logo.svg" alt="LunaRosa" class="logo">
   <h1>Panel de la tienda</h1>
-  <form id="loginForm">
+  <p class="sub">Entra para publicar y administrar tus prendas.</p>
+  <form id="loginForm" class="card">
     <input id="email" type="email" placeholder="Correo" autocomplete="username" required>
     <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
     <button class="primary" type="submit">Entrar</button>
@@ -24,28 +25,29 @@
 
 <main id="app" hidden>
   <header class="top">
-    <img src="../assets/favicon.svg" alt="" class="mark"><b>LunaRosa · Panel</b>
-    <button id="logout" class="ghost" aria-label="Salir"><i data-lucide="log-out"></i></button>
+    <img src="../assets/favicon.svg" alt="" class="mark"><b>LunaRosa <span>Panel</span></b>
+    <button id="logout" class="ghost" aria-label="Salir"><span data-i="logout"></span></button>
   </header>
+  <div id="demo" class="demo" hidden></div>
 
-  <section id="paneNew">
-    <div id="picker" class="picker">
-      <label class="big primary"><i data-lucide="camera"></i> Tomar foto
-        <input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
-      <label class="big"><i data-lucide="images"></i> Elegir varias de la galería
-        <input id="fGal" type="file" accept="image/*" multiple hidden></label>
-    </div>
-
-    <div id="editor" hidden>
-      <p id="progress" class="progress"></p>
+  <section id="paneNew" class="pane">
+    <div class="card">
       <div class="preview">
-        <img id="preview" alt="Vista previa">
+        <img id="preview" alt="Vista previa" hidden>
+        <div id="empty" class="empty"><span data-i="camera" class="big-i"></span><b>Aún no hay foto</b><small>Toma una o elígela de la galería</small></div>
         <div class="rot">
-          <button type="button" id="rotL" aria-label="Girar a la izquierda"><i data-lucide="rotate-ccw"></i></button>
-          <button type="button" id="rotR" aria-label="Girar a la derecha"><i data-lucide="rotate-cw"></i></button>
+          <button type="button" id="rotL" aria-label="Girar a la izquierda" title="Girar a la izquierda"><span data-i="rotate-ccw"></span></button>
+          <button type="button" id="rotR" aria-label="Girar a la derecha" title="Girar a la derecha"><span data-i="rotate-cw"></span></button>
         </div>
       </div>
+      <p id="progress" class="progress">Nueva prenda</p>
+      <div class="pickrow">
+        <label class="btn primary"><span data-i="camera"></span>Tomar foto<input id="fCam" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="btn"><span data-i="images"></span>Galería (varias)<input id="fGal" type="file" accept="image/*" multiple hidden></label>
+      </div>
+    </div>
 
+    <div class="card form">
       <label>Tipo</label>
       <div class="chips" id="cTipo"></div>
       <input id="tipo" placeholder="Otro tipo de prenda">
@@ -67,30 +69,29 @@
       <select id="condicion"><option>Usado · buen estado</option><option>Usado · como nuevo</option><option>Nuevo</option><option>Usado · detalle leve</option></select>
       <label>Descripción (opcional)</label>
       <textarea id="desc" rows="2" placeholder="Si la dejas vacía se genera sola"></textarea>
+    </div>
 
-      <div class="bar">
-        <button type="button" id="cancel" class="ghost">Cancelar</button>
-        <button type="button" id="save" class="primary"><i data-lucide="check"></i> <span id="saveTxt">Guardar y siguiente</span></button>
-      </div>
+    <div class="bar">
+      <button type="button" id="cancel" class="ghost">Limpiar</button>
+      <button type="button" id="save" class="primary"><span data-i="check"></span><span id="saveTxt">Guardar y siguiente</span></button>
     </div>
   </section>
 
-  <section id="paneList" hidden>
+  <section id="paneList" class="pane" hidden>
     <input id="q" type="search" placeholder="Buscar por tipo, talla o clave">
     <p id="count" class="progress"></p>
-    <button id="import" class="big" hidden><i data-lucide="download"></i> Importar mi catálogo actual (data/products.js)</button>
+    <button id="import" class="btn wide" hidden><span data-i="download"></span>Importar mi catálogo actual (data/products.js)</button>
     <ul id="list" class="list"></ul>
   </section>
 
   <nav class="tabs">
-    <button id="tabNew" class="on"><i data-lucide="plus-circle"></i>Nueva</button>
-    <button id="tabList"><i data-lucide="layout-grid"></i>Catálogo</button>
+    <button id="tabNew" class="on"><span data-i="plus-circle"></span>Nueva</button>
+    <button id="tabList"><span data-i="layout-grid"></span>Catálogo</button>
   </nav>
 </main>
 <div id="toast" class="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../vendor/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="admin.js"></script>
 </body>

@@ -7,7 +7,7 @@ const out = path.join(root, "dist");
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-for (const f of ["index.html", "robots.txt", "styles.css", "theme.css", "app.js", "fx.js", "cloud.js", "data", "assets", "admin"]) {
+for (const f of ["index.html", "robots.txt", "styles.css", "theme.css", "app.js", "fx.js", "cloud.js", "data", "assets", "admin", "vendor"]) {
   fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 }
 

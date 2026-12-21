@@ -2,43 +2,59 @@
   "use strict";
   const C = window.LR_CONFIG;
   const $ = (s) => document.querySelector(s);
-  if (!C || C.url.includes("TU-PROYECTO")) {
-    document.body.innerHTML = '<p style="padding:24px">Falta configurar <b>config.js</b> con los datos de Supabase (ver LEEME).</p>';
-    return;
-  }
-  const sb = window.supabase.createClient(C.url, C.anonKey);
+  const configured = C && C.url && !C.url.includes("TU-PROYECTO") && C.anonKey && !C.anonKey.includes("TU-ANON");
+  const demo = !configured || !window.supabase;
+  const sb = demo ? null : window.supabase.createClient(C.url, C.anonKey);
+
   const TIPOS = ["Blusa", "Falda", "Top", "Vestido", "Pantalón", "Conjunto", "Sudadera", "Suéter", "Body", "Short", "Leggins", "Chamarra"];
   const TALLAS = ["XS", "S", "M", "L", "XL", "Única"];
   const PRECIOS = [30, 40, 50, 60, 70, 80, 100, 120, 150];
   const mem = JSON.parse(localStorage.getItem("lr_last") || "{}");
   let items = [], queue = [], total = 0, cur = null, editing = null;
 
+  /* ---------- Íconos (SVG incluido, sin librerías externas) ---------- */
+  const ICONS = {
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    images: '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
+    "rotate-cw": '<path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/>',
+    "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    pencil: '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+    "share-2": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    "trash-2": '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    tag: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/>',
+    "undo-2": '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    "plus-circle": '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
+    "layout-grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  };
+  const ic = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+  const paintIcons = () => document.querySelectorAll("[data-i]").forEach((e) => (e.innerHTML = ic(e.dataset.i)));
+
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
   const src = (p) => (/^(https?:|blob:)/.test(p) ? p : "../" + p);
-  const icons = () => window.lucide && lucide.createIcons();
+  const listSrc = (p) => { const m = /^assets\/products\/([^/]+)\.[a-z0-9]+$/i.exec(p || ""); return m ? `../assets/products/thumbs/${m[1]}.webp` : src(p); };
   function toast(m) {
     const t = $("#toast");
     t.textContent = m;
     t.classList.add("show");
     clearTimeout(toast.t);
-    toast.t = setTimeout(() => t.classList.remove("show"), 2600);
+    toast.t = setTimeout(() => t.classList.remove("show"), 2800);
   }
+  const noSave = () => {
+    if (!demo) return false;
+    toast("Modo demostración: conecta Supabase para guardar");
+    return true;
+  };
 
   /* ---------- Sesión ---------- */
+  paintIcons();
   function show(ok) {
     $("#login").hidden = ok;
     $("#app").hidden = !ok;
-    if (ok) { loadItems(); icons(); }
+    if (ok) loadItems();
   }
-  $("#loginForm").onsubmit = async (e) => {
-    e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#pass").value });
-    $("#loginErr").textContent = error ? "Correo o contraseña incorrectos." : "";
-  };
-  $("#logout").onclick = () => sb.auth.signOut();
-  sb.auth.getSession().then(({ data }) => show(!!data.session));
-  sb.auth.onAuthStateChange((_e, s) => show(!!s));
-
   /* ---------- Imagen: orientación EXIF, giro y compresión ---------- */
   async function render(blob, rot = 0, max = 1200) {
     const bm = await createImageBitmap(blob, { imageOrientation: "from-image" });
@@ -66,6 +82,7 @@
   const stamp = () => Date.now().toString(36);
 
   async function rotateStored(p, deg) {
+    if (noSave()) return;
     toast("Girando…");
     try {
       const blob = await (await fetch(src(p.imagen))).blob();
@@ -84,13 +101,14 @@
       cur.url = URL.createObjectURL(cur.blob);
       $("#preview").src = cur.url;
     } else if (editing) rotateStored(editing, deg);
+    else toast("Primero toma o elige una foto");
   }
   $("#rotL").onclick = () => rotate(270);
   $("#rotR").onclick = () => rotate(90);
 
   /* ---------- Formulario ---------- */
-  function chipGroup(el, opts, input, suffix = "") {
-    el.innerHTML = opts.map((o) => `<button type="button" data-v="${esc(o)}">${esc(o)}${suffix}</button>`).join("");
+  function chipGroup(el, opts, input) {
+    el.innerHTML = opts.map((o) => `<button type="button" data-v="${esc(o)}">${esc(o)}</button>`).join("");
     el.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -114,36 +132,45 @@
     $("#desc").value = v.desc || "";
     sync($("#cTipo"), $("#tipo")); sync($("#cTalla"), $("#talla")); sync($("#cPrecio"), $("#precio"));
   }
-  function showPicker() {
+  function setPhoto(url) {
+    const img = $("#preview");
+    img.hidden = !url;
+    $("#empty").hidden = !!url;
+    if (url) img.src = url; else img.removeAttribute("src");
+  }
+  function reset() {
     cur = null; editing = null;
-    $("#picker").hidden = false; $("#editor").hidden = true;
+    setPhoto(null);
+    $("#progress").textContent = "Nueva prenda";
     $("#saveTxt").textContent = "Guardar y siguiente";
     $("#fCam").value = ""; $("#fGal").value = "";
+    fill(mem);
   }
   async function next() {
-    if (!queue.length) return showPicker();
+    if (!queue.length) return reset();
     const file = queue.shift();
     try {
       const blob = await render(file, 0, 1600);
       cur = { blob, url: URL.createObjectURL(blob) };
     } catch (e) { toast("No se pudo leer esa foto"); return next(); }
     editing = null;
-    $("#preview").src = cur.url;
+    setPhoto(cur.url);
     $("#progress").textContent = total > 1 ? `Foto ${total - queue.length} de ${total}` : "Nueva prenda";
+    $("#saveTxt").textContent = "Guardar y siguiente";
     fill(mem);
-    $("#picker").hidden = true; $("#editor").hidden = false;
-    icons();
   }
   const pick = (e) => { queue = [...e.target.files]; total = queue.length; if (total) next(); };
   $("#fCam").onchange = pick;
   $("#fGal").onchange = pick;
-  $("#cancel").onclick = () => { queue = []; showPicker(); };
+  $("#cancel").onclick = () => { queue = []; reset(); };
 
   const nextId = () => "LR-" + String(items.reduce((m, p) => Math.max(m, parseInt(String(p.id).replace(/\D/g, ""), 10) || 0), 0) + 1).padStart(3, "0");
 
   $("#save").onclick = async () => {
     const tipo = $("#tipo").value.trim(), talla = $("#talla").value.trim(), precio = Number($("#precio").value);
+    if (!editing && !cur) return toast("Toma o elige una foto primero");
     if (!tipo || !precio) return toast("Falta el tipo y el precio");
+    if (noSave()) return;
     const btn = $("#save");
     btn.disabled = true;
     try {
@@ -158,15 +185,16 @@
         const { error } = await sb.from("productos").update(row).eq("id", editing.id);
         if (error) throw error;
         toast("Cambios guardados");
-        showPicker(); tab("list");
+        reset(); tab("list");
       } else {
         row.id = nextId();
         row.imagen = await upload(cur.blob, `${row.id}-${stamp()}`);
         const { error } = await sb.from("productos").insert(row);
         if (error) throw error;
         items.unshift({ ...row, disponibilidad: "disponible" });
-        localStorage.setItem("lr_last", JSON.stringify({ tipo, talla, precio, modo, piezas: row.piezas, condicion: row.condicion }));
-        Object.assign(mem, { tipo, talla, precio, modo, piezas: row.piezas, condicion: row.condicion });
+        const last = { tipo, talla, precio, modo, piezas: row.piezas, condicion: row.condicion };
+        localStorage.setItem("lr_last", JSON.stringify(last));
+        Object.assign(mem, last);
         toast(`${row.id} publicada`);
         await next();
       }
@@ -175,22 +203,42 @@
   };
 
   /* ---------- Catálogo ---------- */
+  const loadScript = (s) => new Promise((ok, no) => { const el = document.createElement("script"); el.src = s; el.onload = ok; el.onerror = no; document.head.append(el); });
+  const fromLocal = () => {
+    const base = Date.now() - 60 * 864e5;
+    return window.PRODUCTS.map((p, i) => ({
+      id: p.id, imagen: p.imagen, tipo: p.tipo, talla: p.talla, precio: p.precio,
+      precio_modo: p.precioModo || "prenda", piezas: p.piezas || 1,
+      disponibilidad: p.disponibilidad || "disponible", condicion: p.condicion,
+      descripcion: p.descripcion, fecha: new Date(base + i * 36e5).toISOString(),
+    }));
+  };
   async function loadItems() {
+    if (demo) {
+      if (!window.PRODUCTS) { try { await loadScript("../data/products.js"); } catch (e) { return toast("No se encontró data/products.js"); } }
+      items = fromLocal().reverse();
+      return renderList();
+    }
     const { data, error } = await sb.from("productos").select("*").order("fecha", { ascending: false });
-    if (error) return toast("No se pudo cargar el catálogo");
+    if (error) {
+      console.error(error);
+      $("#count").textContent = "";
+      $("#import").hidden = true;
+      $("#list").innerHTML = `<li class="card"><b>No se pudo leer el catálogo.</b><span>${esc(error.message)}</span><small>Si dice que la tabla "productos" no existe, pega <b>supabase/setup.sql</b> en el SQL Editor de Supabase, ejecútalo y recarga esta página.</small></li>`;
+      return;
+    }
     items = data;
     renderList();
   }
-  const ic = (n) => `<i data-lucide="${n}"></i>`;
   function renderList() {
     const q = $("#q").value.toLowerCase();
     const v = items.filter((p) => `${p.id} ${p.tipo} ${p.talla}`.toLowerCase().includes(q));
-    $("#import").hidden = items.length > 0;
+    $("#import").hidden = !demo && items.length > 0;
     $("#count").textContent = `${items.length} piezas · ${items.filter((p) => p.disponibilidad !== "vendido").length} disponibles`;
-    $("#list").innerHTML = v.map((p) => {
+    $("#list").innerHTML = (!v.length && !items.length ? `<li class="card"><b>El catálogo está vacío.</b><small>${demo ? "Conecta Supabase para poder importar." : "Pulsa el botón de arriba para importar tus prendas, o pega supabase/import-catalogo.sql en el SQL Editor."}</small></li>` : "") + v.map((p) => {
       const sold = p.disponibilidad === "vendido";
       return `<li class="row ${sold ? "sold" : ""}" data-id="${esc(p.id)}">
-        <img src="${esc(src(p.imagen))}" loading="lazy" alt="">
+        <img src="${esc(listSrc(p.imagen))}" loading="lazy" alt="">
         <div class="info"><b>${esc(p.tipo)}</b><span>${esc(p.id)} · Talla ${esc(p.talla)}</span><strong>$${esc(p.precio)}</strong></div>
         <div class="acts">
           <button data-a="sold">${ic(sold ? "undo-2" : "tag")}${sold ? "Disponible" : "Vendida"}</button>
@@ -201,7 +249,6 @@
           <button data-a="del" aria-label="Borrar">${ic("trash-2")}</button>
         </div></li>`;
     }).join("");
-    icons();
   }
   $("#q").oninput = renderList;
   $("#list").onclick = async (e) => {
@@ -211,20 +258,20 @@
     const a = b.dataset.a;
     if (a === "l") return rotateStored(p, 270);
     if (a === "r") return rotateStored(p, 90);
+    if (a === "share") return share(p);
+    if (a === "edit") {
+      editing = p; cur = null; queue = [];
+      fill({ tipo: p.tipo, talla: p.talla, precio: p.precio, modo: p.precio_modo, piezas: p.piezas, condicion: p.condicion, desc: p.descripcion });
+      setPhoto(src(p.imagen));
+      $("#progress").textContent = `Editando ${p.id}`;
+      $("#saveTxt").textContent = "Guardar cambios";
+      return tab("new");
+    }
+    if (noSave()) return;
     if (a === "sold") {
       const { error } = await sb.from("productos").update({ disponibilidad: p.disponibilidad === "vendido" ? "disponible" : "vendido" }).eq("id", p.id);
       if (error) return toast("No se pudo actualizar");
       return loadItems();
-    }
-    if (a === "edit") {
-      editing = p; cur = null; queue = [];
-      fill({ tipo: p.tipo, talla: p.talla, precio: p.precio, modo: p.precio_modo, piezas: p.piezas, condicion: p.condicion, desc: p.descripcion });
-      $("#preview").src = src(p.imagen);
-      $("#progress").textContent = `Editando ${p.id}`;
-      $("#saveTxt").textContent = "Guardar cambios";
-      $("#picker").hidden = true; $("#editor").hidden = false;
-      tab("new"); icons();
-      return;
     }
     if (a === "del") {
       if (!confirm(`¿Borrar ${p.id} (${p.tipo})? No se puede deshacer.`)) return;
@@ -232,7 +279,6 @@
       if (error) return toast("No se pudo borrar");
       return loadItems();
     }
-    if (a === "share") return share(p);
   };
 
   async function share(p) {
@@ -242,25 +288,19 @@
       const f = new File([b], `${p.id}.${b.type.includes("webp") ? "webp" : "jpg"}`, { type: b.type });
       if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text });
     } catch (e) { if (e.name === "AbortError") return; }
-    await navigator.clipboard.writeText(text);
-    toast("Texto copiado para pegar en Facebook");
+    try { await navigator.clipboard.writeText(text); toast("Texto copiado para pegar en Facebook"); } catch { toast("No se pudo copiar"); }
   }
 
   $("#import").onclick = async () => {
+    if (noSave()) return;
     toast("Importando…");
-    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "../data/products.js"; s.onload = ok; s.onerror = no; document.head.append(s); });
-    const base = Date.now() - 60 * 864e5, n = window.PRODUCTS.length;
-    const rows = window.PRODUCTS.map((p, i) => ({
-      id: p.id, imagen: p.imagen, tipo: p.tipo, talla: p.talla, precio: p.precio,
-      precio_modo: p.precioModo || "prenda", piezas: p.piezas || 1,
-      disponibilidad: p.disponibilidad || "disponible", condicion: p.condicion,
-      descripcion: p.descripcion, fecha: new Date(base + i * 36e5).toISOString(),
-    }));
+    try { if (!window.PRODUCTS) await loadScript("../data/products.js"); } catch { return toast("No se encontró data/products.js"); }
+    const rows = fromLocal();
     for (let i = 0; i < rows.length; i += 50) {
       const { error } = await sb.from("productos").upsert(rows.slice(i, i + 50));
       if (error) { console.error(error); return toast("Falló la importación"); }
     }
-    toast(`${n} piezas importadas`);
+    toast(`${rows.length} piezas importadas`);
     loadItems();
   };
 
@@ -271,7 +311,31 @@
     $("#tabNew").classList.toggle("on", w === "new");
     $("#tabList").classList.toggle("on", w === "list");
     if (w === "list") loadItems();
+    scrollTo(0, 0);
   }
-  $("#tabNew").onclick = () => { if (editing) showPicker(); tab("new"); };
+  $("#tabNew").onclick = () => { if (editing) reset(); tab("new"); };
   $("#tabList").onclick = () => tab("list");
+
+  function boot() {
+    if (demo) {
+      const d = $("#demo");
+      d.hidden = false;
+      d.innerHTML = !configured
+        ? "<b>Modo demostración.</b> Aún no está configurado Supabase, así que nada se guarda. Puedes probar el formulario y girar fotos. Para publicar de verdad, configura las variables <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> (ver README) y vuelve a desplegar."
+        : "<b>Modo demostración.</b> No cargó la librería de Supabase. Recarga la página.";
+      $("#logout").hidden = true;
+      show(true);
+    } else {
+      $("#loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#pass").value });
+        $("#loginErr").textContent = error ? "Correo o contraseña incorrectos." : "";
+      };
+      $("#logout").onclick = () => sb.auth.signOut();
+      sb.auth.getSession().then(({ data }) => show(!!data.session));
+      sb.auth.onAuthStateChange((_e, s) => show(!!s));
+    }
+  }
+  reset();
+  boot();
 })();

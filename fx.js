@@ -19,7 +19,7 @@
       el.style.cssText =
         `--x:${rand(2, 96)}%;--s:${rand(14, 38).toFixed(0)}px;--t:${rand(9, 17).toFixed(1)}s;` +
         `--dl:${(-rand(0, 16)).toFixed(1)}s;--sw:${rand(-40, 40).toFixed(0)}px;--r:${rand(-25, 25).toFixed(0)}deg;` +
-        `--sp:${rand(2.2, 5).toFixed(1)}s;--o:${rand(0.35, 0.8).toFixed(2)};color:${palette[i % palette.length]}`;
+        `--sp:${rand(2.2, 5).toFixed(1)}s;--o:${rand(0.25, 0.6).toFixed(2)};color:${palette[i % palette.length]}`;
       el.innerHTML = HEART;
       field.append(el);
     }
@@ -29,8 +29,9 @@
     addEventListener("resize", size);
     new IntersectionObserver(([e]) => field.classList.toggle("off", !e.isIntersecting)).observe(host);
   }
-  heartField(document.querySelector(".hero"), 16, PINKS);
-  heartField(document.querySelector(".cta"), 10, WHITES);
+  const small = innerWidth < 640;
+  heartField(document.querySelector(".hero"), small ? 8 : 16, PINKS);
+  heartField(document.querySelector(".cta"), small ? 5 : 10, WHITES);
 
   /* ---- Aparición al hacer scroll ---- */
   const io = reduce
