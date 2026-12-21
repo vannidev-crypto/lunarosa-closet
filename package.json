@@ -1,6 +1,6 @@
 {
   "name": "lunarosa-closet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Catálogo de LunaRosa Closet con panel de administración (Supabase).",
   "scripts": {
@@ -8,5 +8,7 @@
     "dev": "node scripts/build-config.js && npx --yes serve dist -l 3000",
     "backup": "node scripts/backup-productos.js"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
