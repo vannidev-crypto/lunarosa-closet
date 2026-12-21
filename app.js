@@ -301,6 +301,15 @@
       .join("");
   }
 
+  // Enlace directo a una prenda: tu-sitio/#LR-104 abre su detalle.
+  let hashDone = false;
+  function openFromHash() {
+    if (hashDone) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) { hashDone = true; return; }
+    if (window.PRODUCTS.some((x) => x.id === id)) { hashDone = true; openProduct(id); }
+  }
+
   // Lo usa cloud.js cuando el catálogo cambia en tiempo real.
   window.LR = {
     refresh() {
@@ -308,10 +317,12 @@
       renderChips();
       renderProducts();
       renderCollage();
+      openFromHash();
     },
   };
 
   renderChips();
   renderProducts();
   renderCollage();
+  openFromHash();
 })();

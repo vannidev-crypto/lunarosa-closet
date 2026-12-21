@@ -12,20 +12,30 @@
 </head>
 <body>
 <section id="login" class="login" hidden>
-  <img src="../assets/logo.svg" alt="LunaRosa" class="logo">
-  <h1>Panel de la tienda</h1>
-  <p class="sub">Entra para publicar y administrar tus prendas.</p>
-  <form id="loginForm" class="card">
-    <input id="email" type="email" placeholder="Correo" autocomplete="username" required>
-    <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
-    <button class="primary" type="submit">Entrar</button>
-    <p id="loginErr" class="err"></p>
+  <div class="login-hero">
+    <div class="badge"><img src="../assets/favicon.svg" alt=""></div>
+    <h1>LunaRosa <em>Panel</em></h1>
+    <p>Administra tu tienda desde aquí</p>
+  </div>
+  <form id="loginForm" class="card login-card">
+    <label for="email">Correo</label>
+    <input id="email" type="email" placeholder="tu@correo.com" autocomplete="username" required>
+    <label for="pass">Contraseña</label>
+    <div class="pw">
+      <input id="pass" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+      <button type="button" id="togglePw" aria-label="Mostrar contraseña"><span data-i="eye"></span></button>
+    </div>
+    <button class="primary" id="loginBtn" type="submit">Entrar</button>
+    <p id="loginErr" class="err" role="alert"></p>
+    <a href="../" class="back">← Volver a la tienda</a>
   </form>
+  <p class="lock"><span data-i="lock"></span>Acceso privado</p>
 </section>
 
 <main id="app" hidden>
   <header class="top">
     <img src="../assets/favicon.svg" alt="" class="mark"><b>LunaRosa <span>Panel</span></b>
+    <a id="viewSite" class="ghost" href="../" target="_blank" rel="noopener"><span data-i="external-link"></span>Ver tienda</a>
     <button id="logout" class="ghost" aria-label="Salir"><span data-i="logout"></span></button>
   </header>
   <div id="demo" class="demo" hidden></div>

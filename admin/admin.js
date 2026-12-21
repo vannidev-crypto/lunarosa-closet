@@ -27,6 +27,10 @@
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     "plus-circle": '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
     "layout-grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    "eye-off": '<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-3 4M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a10 10 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -164,7 +168,13 @@
   $("#fGal").onchange = pick;
   $("#cancel").onclick = () => { queue = []; reset(); };
 
-  const nextId = () => "LR-" + String(items.reduce((m, p) => Math.max(m, parseInt(String(p.id).replace(/\D/g, ""), 10) || 0), 0) + 1).padStart(3, "0");
+  // Siguiente clave consecutiva, calculada con lo que hay en la base en este momento.
+  async function nextId() {
+    const { data, error } = await sb.from("productos").select("id");
+    if (error) throw error;
+    const n = data.reduce((m, p) => Math.max(m, parseInt(String(p.id).replace(/\D/g, ""), 10) || 0), 0);
+    return "LR-" + String(n + 1).padStart(3, "0");
+  }
 
   $("#save").onclick = async () => {
     const tipo = $("#tipo").value.trim(), talla = $("#talla").value.trim(), precio = Number($("#precio").value);
@@ -187,7 +197,7 @@
         toast("Cambios guardados");
         reset(); tab("list");
       } else {
-        row.id = nextId();
+        row.id = await nextId();
         row.imagen = await upload(cur.blob, `${row.id}-${stamp()}`);
         const { error } = await sb.from("productos").insert(row);
         if (error) throw error;
@@ -244,6 +254,7 @@
           <button data-a="sold">${ic(sold ? "undo-2" : "tag")}${sold ? "Disponible" : "Vendida"}</button>
           <button data-a="l" aria-label="Girar izquierda">${ic("rotate-ccw")}</button>
           <button data-a="r" aria-label="Girar derecha">${ic("rotate-cw")}</button>
+          <button data-a="view">${ic("eye")}Ver</button>
           <button data-a="edit">${ic("pencil")}Editar</button>
           <button data-a="share">${ic("share-2")}Compartir</button>
           <button data-a="del" aria-label="Borrar">${ic("trash-2")}</button>
@@ -259,6 +270,7 @@
     if (a === "l") return rotateStored(p, 270);
     if (a === "r") return rotateStored(p, 90);
     if (a === "share") return share(p);
+    if (a === "view") return window.open(`../#${encodeURIComponent(p.id)}`, "_blank");
     if (a === "edit") {
       editing = p; cur = null; queue = [];
       fill({ tipo: p.tipo, talla: p.talla, precio: p.precio, modo: p.precio_modo, piezas: p.piezas, condicion: p.condicion, desc: p.descripcion });
@@ -282,13 +294,16 @@
   };
 
   async function share(p) {
-    const text = `${p.tipo} · talla ${p.talla} · $${p.precio}${p.precio_modo === "conjunto" ? " (todo el conjunto)" : ""}\nLunaRosa Closet · Zitácuaro\nWhatsApp: 56 6796 7875\n${location.origin}`;
+    const link = `${location.origin}/#${p.id}`;
+    const text = `${p.tipo} · talla ${p.talla} · $${p.precio}${p.precio_modo === "conjunto" ? " (todo el conjunto)" : ""}\nLunaRosa Closet · Zitácuaro\nPregunta por WhatsApp: 56 6796 7875\nVer la prenda: ${link}`;
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch {}
     try {
       const b = await (await fetch(src(p.imagen))).blob();
       const f = new File([b], `${p.id}.${b.type.includes("webp") ? "webp" : "jpg"}`, { type: b.type });
       if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text });
     } catch (e) { if (e.name === "AbortError") return; }
-    try { await navigator.clipboard.writeText(text); toast("Texto copiado para pegar en Facebook"); } catch { toast("No se pudo copiar"); }
+    toast(copied ? "Texto copiado. Pégalo en tu publicación" : "No se pudo copiar el texto");
   }
 
   $("#import").onclick = async () => {
@@ -328,8 +343,16 @@
     } else {
       $("#loginForm").onsubmit = async (e) => {
         e.preventDefault();
-        const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#pass").value });
-        $("#loginErr").textContent = error ? "Correo o contraseña incorrectos." : "";
+        const btn = $("#loginBtn"), err = $("#loginErr");
+        btn.disabled = true; btn.textContent = "Entrando…"; err.textContent = "";
+        const { error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#pass").value });
+        btn.disabled = false; btn.textContent = "Entrar";
+        if (error) err.textContent = error.status === 429 ? "Demasiados intentos. Espera unos minutos." : "Correo o contraseña incorrectos.";
+      };
+      $("#togglePw").onclick = () => {
+        const p = $("#pass"), show = p.type === "password";
+        p.type = show ? "text" : "password";
+        $("#togglePw").innerHTML = ic(show ? "eye-off" : "eye");
       };
       $("#logout").onclick = () => sb.auth.signOut();
       sb.auth.getSession().then(({ data }) => show(!!data.session));

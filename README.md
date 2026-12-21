@@ -97,6 +97,7 @@ Prefijos de commit sugeridos: `feat:` novedad · `fix:` corrección · `style:` 
 > Git guarda el **código**. Las prendas y fotos viven en Supabase y no vuelven atrás con un rollback. Haz una copia del catálogo cuando quieras con `npm run backup` (crea `backups/productos-AAAA-MM-DD.json`) y súbela con un commit.
 
 ## Seguridad
+- **Recomendado:** ejecuta `supabase/endurecer.sql` (cambiando antes el correo) para que solo tu usuario pueda escribir en el catálogo y las fotos.
 - `config.js`, `.env`, llaves y `dist/` están en `.gitignore`. En producción la configuración se genera en el build desde variables de entorno.
 - La **anon key** es pública por diseño (va en el navegador); lo que protege los datos son las políticas RLS de `supabase/setup.sql`: cualquiera puede **leer** el catálogo y solo un usuario autenticado puede escribir.
 - Desactiva el registro de usuarios en Supabase (paso 1.3). Usa una contraseña larga y única para el panel.
